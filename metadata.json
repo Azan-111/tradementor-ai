@@ -1,0 +1,6 @@
+{
+  "name": "TradeMentor AI",
+  "description": "AI-powered trading mentor with Specialized modes: ELI5, Safety (Training Wheels), and Pro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

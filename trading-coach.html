@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Trading Coach</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #0a0e17;
+      color: #e4e7ec;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #00d4aa;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    h1 span {
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: #151b28;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+
+    .mode-selector {
+      position: relative;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #e4e7ec;
+      font-size: 1rem;
+      cursor: pointer;
+      appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:hover {
+      border-color: #00d4aa;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #00d4aa;
+      box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.15);
+    }
+
+    .mode-selector::after {
+      content: '▼';
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      pointer-events: none;
+      font-size: 0.75rem;
+    }
+
+    .mode-description {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      background: #0d1117;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      border-left: 3px solid #00d4aa;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 1rem;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #e4e7ec;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:hover {
+      border-color: #00d4aa;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #00d4aa;
+      box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.15);
+    }
+
+    textarea::placeholder {
+      color: #4b5563;
+    }
+
+    .btn-ask {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, #00d4aa 0%, #00a388 100%);
+      border: none;
+      border-radius: 8px;
+      color: #0a0e17;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-ask:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 212, 170, 0.3);
+    }
+
+    .btn-ask:active {
+      transform: translateY(0);
+    }
+
+    .btn-ask:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .response-section {
+      display: none;
+    }
+
+    .response-section.visible {
+      display: block;
+    }
+
+    .response-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .response-header h3 {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .mode-badge {
+      font-size: 0.7rem;
+      padding: 0.25rem 0.5rem;
+      background: rgba(0, 212, 170, 0.15);
+      color: #00d4aa;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .response-box {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 1.25rem;
+      min-height: 120px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .response-box.loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #30363d;
+      border-top-color: #00d4aa;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 0.75rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .disclaimer {
+      text-align: center;
+      padding: 1rem;
+      color: #6b7280;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      border-top: 1px solid #1f2937;
+      margin-top: auto;
+    }
+
+    .disclaimer strong {
+      color: #f59e0b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span>📈</span> AI Trading Coach</h1>
+      <p class="subtitle">Get trading insights tailored to your experience level</p>
+    </header>
+
+    <div class="card">
+      <label for="mode">Coaching Mode</label>
+      <div class="mode-selector">
+        <select id="mode">
+          <option value="eli5">🧒 ELI5 — Explain Like I'm 5</option>
+          <option value="training">🚲 Training Wheels — Guided Learning</option>
+          <option value="pro">🧠 Pro Thinking — Advanced Analysis</option>
+        </select>
+      </div>
+      <div class="mode-description" id="modeDescription">
+        Simple explanations using everyday analogies. Perfect for complete beginners.
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="question">Your Question</label>
+      <textarea 
+        id="question" 
+        placeholder="Ask anything about trading...&#10;&#10;Examples:&#10;• What is a stop-loss order?&#10;• How do I read a candlestick chart?&#10;• What's the difference between limit and market orders?"
+      ></textarea>
+    </div>
+
+    <button class="btn-ask" id="askBtn" onclick="askCoach()">
+      <span>🤖</span> Ask AI Coach
+    </button>
+
+    <div class="card response-section" id="responseSection">
+      <div class="response-header">
+        <h3><span>💡</span> Coach Response</h3>
+        <span class="mode-badge" id="responseBadge">ELI5</span>
+      </div>
+      <div class="response-box" id="responseBox"></div>
+    </div>
+  </div>
+
+  <footer class="disclaimer">
+    <strong>⚠️ Disclaimer:</strong> This AI coach is for educational purposes only. 
+    It does not provide financial advice. Trading involves risk, and you may lose money. 
+    Always do your own research and consult with a licensed financial advisor before making investment decisions.
+  </footer>
+
+  <script>
+    const modeDescriptions = {
+      eli5: "Simple explanations using everyday analogies. Perfect for complete beginners.",
+      training: "Step-by-step guidance with practical examples. Great for learning fundamentals.",
+      pro: "In-depth analysis with technical terminology. For experienced traders."
+    };
+
+    const modeBadgeLabels = {
+      eli5: "ELI5",
+      training: "Training Wheels",
+      pro: "Pro Thinking"
+    };
+
+    const modeSelect = document.getElementById('mode');
+    const modeDescription = document.getElementById('modeDescription');
+    const questionInput = document.getElementById('question');
+    const askBtn = document.getElementById('askBtn');
+    const responseSection = document.getElementById('responseSection');
+    const responseBox = document.getElementById('responseBox');
+    const responseBadge = document.getElementById('responseBadge');
+
+    modeSelect.addEventListener('change', () => {
+      modeDescription.textContent = modeDescriptions[modeSelect.value];
+    });
+
+    function askCoach() {
+      const question = questionInput.value.trim();
+      const mode = modeSelect.value;
+
+      if (!question) {
+        alert('Please enter a question first!');
+        return;
+      }
+
+      // Show loading state
+      askBtn.disabled = true;
+      askBtn.innerHTML = '<span class="spinner"></span> Thinking...';
+      responseSection.classList.add('visible');
+      responseBox.className = 'response-box loading';
+      responseBox.innerHTML = '<div class="spinner"></div> Generating response...';
+      responseBadge.textContent = modeBadgeLabels[mode];
+
+      // Simulate AI response (replace with actual API call)
+      setTimeout(() => {
+        const response = generateMockResponse(question, mode);
+        responseBox.className = 'response-box';
+        responseBox.textContent = response;
+        askBtn.disabled = false;
+        askBtn.innerHTML = '<span>🤖</span> Ask AI Coach';
+      }, 1500);
+    }
+
+    function generateMockResponse(question, mode) {
+      const responses = {
+        eli5: `Great question! Let me explain this like we're talking about a lemonade stand 🍋
+
+Imagine you want to buy lemonade, but instead of buying it right now, you make a promise to buy it later at today's price. That's kind of like trading!
+
+The key thing to remember: Sometimes the lemonade might cost more later (and you win!), but sometimes it costs less (and you lose).
+
+💡 Simple tip: Never promise to buy more lemonade than you can afford!`,
+
+        training: `Good question! Let me walk you through this step by step 📚
+
+**The Basics:**
+This is a fundamental concept in trading that every investor should understand.
+
+**How it works:**
+1. First, you need to understand the market context
+2. Then, identify the key indicators
+3. Finally, make your decision based on your risk tolerance
+
+**Practice Exercise:**
+Try paper trading (fake money) for 2 weeks before using real funds. Track your decisions and learn from both wins and losses.
+
+📊 Remember: Consistent small gains beat risky big bets.`,
+
+        pro: `Interesting query. Let me provide a comprehensive analysis 📈
+
+**Technical Perspective:**
+From a quantitative standpoint, this involves understanding market microstructure and order flow dynamics. Key considerations include bid-ask spreads, market depth, and liquidity profiles.
+
+**Risk Assessment:**
+Position sizing should align with your portfolio's Sharpe ratio optimization. Consider implementing a risk parity approach with appropriate stop-loss mechanisms at 1-2 ATR levels.
+
+**Advanced Strategy:**
+Monitor the VIX for volatility regimes, correlate with sector rotation patterns, and consider mean reversion vs momentum factors based on current market conditions.
+
+⚡ Note: Backtest any strategy across multiple market cycles before deployment.`
+      };
+
+      return responses[mode];
+    }
+
+    // Allow Ctrl+Enter to submit
+    questionInput.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        askCoach();
+      }
+    });
+  </script>
+</body>
+</html>
